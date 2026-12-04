@@ -10,11 +10,20 @@ interface ClipSourceProps {
   poster?: string
   clipRef: RefObject<Clip | null>
   className?: string
+  /** Shape of the box being filled: a 9:16 vertical frame (default) or a 16:9 horizontal one. */
+  frame?: 'portrait' | 'landscape'
 }
 
 /** Fills its parent with a muted, page-controlled clip and publishes it through `clipRef`. */
-export default function ClipSource({ kind, src, poster, clipRef, className = 'h-full w-full object-cover' }: ClipSourceProps) {
-  if (kind === 'youtube') return <YouTubeClip id={src} poster={poster ?? youtubeThumb(src)} clipRef={clipRef} />
+export default function ClipSource({
+  kind,
+  src,
+  poster,
+  clipRef,
+  className = 'h-full w-full object-cover',
+  frame = 'portrait',
+}: ClipSourceProps) {
+  if (kind === 'youtube') return <YouTubeClip id={src} poster={poster} clipRef={clipRef} frame={frame} />
   return (
     <video
       ref={(el) => void (clipRef.current = el && videoClip(el))}
@@ -36,9 +45,18 @@ const CONTROLS_VISIBLE_MS = 4000
 // Safety net in case YouTube never reports "playing" (e.g. a seek inside already-buffered video).
 const COVER_FALLBACK_MS = 5000
 
-function YouTubeClip({ id, poster, clipRef }: { id: string; poster: string; clipRef: RefObject<Clip | null> }) {
+interface YouTubeClipProps {
+  id: string
+  poster?: string
+  clipRef: RefObject<Clip | null>
+  frame: 'portrait' | 'landscape'
+}
+
+function YouTubeClip({ id, poster, clipRef, frame }: YouTubeClipProps) {
   const hostRef = useRef<HTMLDivElement>(null)
   const [covered, setCovered] = useState(true)
+  // Not every video has a max-res thumbnail; fall back to the one that always exists.
+  const [still, setStill] = useState(poster ?? youtubeThumb(id))
 
   useEffect(() => {
     const host = hostRef.current
@@ -115,11 +133,15 @@ function YouTubeClip({ id, poster, clipRef }: { id: string; poster: string; clip
       */}
       <div
         ref={hostRef}
-        className="pointer-events-none absolute inset-y-0 left-1/2 w-[316.05%] -translate-x-1/2 [&>iframe]:h-full [&>iframe]:w-full"
+        className={`pointer-events-none absolute [&>iframe]:h-full [&>iframe]:w-full ${
+          // A 16:9 video in a 16:9 box simply fills it.
+          frame === 'portrait' ? 'inset-y-0 left-1/2 w-[316.05%] -translate-x-1/2' : 'inset-0'
+        }`}
       />
       {/* Still frame over YouTube's loading screen and its start/resume controls; snaps on, fades off */}
       <img
-        src={poster}
+        src={still}
+        onError={() => setStill((s) => (s.includes('maxresdefault') ? youtubeThumb(id, 'hqdefault') : s))}
         alt=""
         className={`pointer-events-none absolute inset-0 h-full w-full object-cover ${
           covered ? 'opacity-100' : 'opacity-0 transition-opacity duration-700'

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
-import type { Comparison } from '../data/content'
+import type { MediaComparison } from '../data/content'
 import { useCompareSlider, useSyncedClips, type Clip } from '../lib/compare'
 import { useInView } from '../lib/hooks'
 import ClipSource from './ClipSource'
@@ -19,7 +19,7 @@ const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60))
  * Vertical before/after showcase (self-hosted files or YouTube). The same two synced clips are laid out side by side
  * or stacked into a drag wipe; switching modes morphs the frames without restarting playback.
  */
-export default function PortraitComparison({ comparison }: { comparison: Comparison }) {
+export default function PortraitComparison({ comparison }: { comparison: MediaComparison }) {
   const { kind, before, after, beforePoster, afterPoster, beforeLabel = 'Before', afterLabel = 'After', hasAudio, title } =
     comparison
 

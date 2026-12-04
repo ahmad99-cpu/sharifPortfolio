@@ -24,7 +24,7 @@ interface YTPlayerOptions {
 
 interface YTNamespace {
   Player: new (el: HTMLElement, options: YTPlayerOptions) => YTPlayer
-  PlayerState: { PLAYING: number }
+  PlayerState: { PLAYING: number; ENDED: number }
 }
 
 declare global {

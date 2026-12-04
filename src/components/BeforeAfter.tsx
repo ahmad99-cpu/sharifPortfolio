@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { comparisons } from '../data/content'
 import BeforeAfterSlider from './BeforeAfterSlider'
+import GradeBreakdown from './GradeBreakdown'
 import PortraitComparison from './PortraitComparison'
 import { Reveal } from './ui/Reveal'
 import SectionHeader from './ui/SectionHeader'
@@ -81,7 +82,9 @@ export default function BeforeAfter() {
           <Reveal delay={150} className="min-w-0 lg:col-span-8">
             <div id="comparison-panel" role="tabpanel" aria-label={current.title}>
               <div key={active} className="fade-in">
-                {current.orientation === 'portrait' ? (
+                {current.kind === 'stages' ? (
+                  <GradeBreakdown comparison={current} />
+                ) : current.orientation === 'portrait' ? (
                   <PortraitComparison comparison={current} />
                 ) : (
                   <BeforeAfterSlider comparison={current} />

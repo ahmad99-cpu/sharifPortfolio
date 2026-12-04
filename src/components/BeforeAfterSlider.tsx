@@ -1,13 +1,16 @@
 import { useRef, useState } from 'react'
-import type { Comparison } from '../data/content'
-import { useCompareSlider, useSyncedClips, videoClip, type Clip } from '../lib/compare'
+import type { MediaComparison } from '../data/content'
+import { useCompareSlider, useSyncedClips, type Clip } from '../lib/compare'
 import { useInView } from '../lib/hooks'
 import { toTimecode } from '../lib/timecode'
+import ClipSource from './ClipSource'
 
 const RAW_LOOK = 'saturate(0.22) contrast(0.78) brightness(1.12) sepia(0.08)'
 
-export default function BeforeAfterSlider({ comparison }: { comparison: Comparison }) {
-  const { kind, before, after, beforeLabel = 'Before', afterLabel = 'After', simulateRaw, title } = comparison
+export default function BeforeAfterSlider({ comparison }: { comparison: MediaComparison }) {
+  const { kind, before, after, beforePoster, afterPoster, beforeLabel = 'Before', afterLabel = 'After', simulateRaw, title } =
+    comparison
+  const moving = kind !== 'image'
   const containerRef = useRef<HTMLDivElement>(null)
   const beforeClip = useRef<Clip | null>(null)
   const afterClip = useRef<Clip | null>(null)
@@ -17,7 +20,7 @@ export default function BeforeAfterSlider({ comparison }: { comparison: Comparis
   const { position, dragging, auto, handlers, onKeyDown } = useCompareSlider(containerRef, { inView })
 
   useSyncedClips(afterClip, beforeClip, {
-    active: kind === 'video' && inView,
+    active: moving && inView,
     playing,
     onTick: (time) => {
       if (timecodeRef.current) timecodeRef.current.textContent = toTimecode(time)
@@ -34,16 +37,20 @@ export default function BeforeAfterSlider({ comparison }: { comparison: Comparis
       {...handlers}
     >
       {/* After: full frame underneath */}
-      {kind === 'video' ? (
-        <video ref={(el) => void (afterClip.current = el && videoClip(el))} src={after} className={mediaClass} muted loop playsInline preload="metadata" aria-hidden />
+      {moving ? (
+        <div className="absolute inset-0">
+          <ClipSource kind={kind} src={after} poster={afterPoster} clipRef={afterClip} frame="landscape" />
+        </div>
       ) : (
         <img src={after} alt="" className={mediaClass} draggable={false} />
       )}
 
       {/* Before: clipped to the left of the handle */}
       <div className="absolute inset-0" style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}>
-        {kind === 'video' ? (
-          <video ref={(el) => void (beforeClip.current = el && videoClip(el))} src={before} className={mediaClass} style={rawStyle} muted loop playsInline preload="metadata" aria-hidden />
+        {moving ? (
+          <div className="absolute inset-0" style={rawStyle}>
+            <ClipSource kind={kind} src={before} poster={beforePoster} clipRef={beforeClip} frame="landscape" />
+          </div>
         ) : (
           <img src={before} alt="" className={mediaClass} style={rawStyle} draggable={false} />
         )}
@@ -95,7 +102,7 @@ export default function BeforeAfterSlider({ comparison }: { comparison: Comparis
         </span>
       </div>
 
-      {kind === 'video' && (
+      {moving && (
         <div className="absolute inset-x-4 bottom-4 flex items-center justify-between md:inset-x-5 md:bottom-5">
           <button
             type="button"

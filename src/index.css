@@ -183,6 +183,21 @@
   animation: fade-in 0.8s var(--ease-expo) both;
 }
 
+/* ——— Grade breakdown ——— */
+@keyframes grade-wipe {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@keyframes grade-edge {
+  0% { left: 0%; opacity: 1; }
+  85% { opacity: 1; }
+  100% { left: 100%; opacity: 0; }
+}
+@keyframes grade-progress {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+
 /* ——— Cursor: the system crosshair everywhere except text fields ——— */
 @media (pointer: fine) {
   html,

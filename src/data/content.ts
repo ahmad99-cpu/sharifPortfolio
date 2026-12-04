@@ -35,11 +35,30 @@ export interface Project {
   orientation?: Orientation
 }
 
-export interface Comparison {
+interface ComparisonBase {
   title: string
   tag: string
   description: string
-  /** 'youtube' takes video ids for before/after (vertical showcase only); no hosting cost. */
+}
+
+/** One step of a grade breakdown: a still of the same frame at that stage. */
+export interface Stage {
+  label: string
+  /** One short line on what changed at this stage. */
+  note: string
+  src: string
+}
+
+/** The same frame shown stage by stage (e.g. Raw → Corrected → Final look). */
+export interface StagesComparison extends ComparisonBase {
+  kind: 'stages'
+  stages: Stage[]
+}
+
+export type Comparison = MediaComparison | StagesComparison
+
+export interface MediaComparison extends ComparisonBase {
+  /** 'youtube' takes video ids for before/after (unlisted is fine); no hosting cost. */
   kind: 'image' | 'video' | 'youtube'
   before: string
   after: string
@@ -57,14 +76,6 @@ export interface Comparison {
    */
   simulateRaw?: boolean
 }
-
-// PLACEHOLDER demo clips (open-licence test footage). Replace with real work.
-const clip = (name: string, res: 720 | 1080 = 720) =>
-  `https://test-videos.co.uk/vids/${name.toLowerCase().replace(/_/g, '')}/mp4/h264/${res}/${name}_${res}_10s_${res === 1080 ? 5 : 1}MB.mp4`
-const JELLYFISH = clip('Jellyfish')
-const SINTEL = clip('Sintel')
-const BUNNY = clip('Big_Buck_Bunny')
-const FLOWER = 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4'
 
 export const site = {
   name: 'Sharif Vision',
@@ -92,58 +103,37 @@ export const showreel = {
   full: { type: 'youtube', id: '615cdYG6ES4' } as Media,
 }
 
+// Work = finished edits. Before / After = color transformations. Keep each piece in one section only.
 export const projects: Project[] = [
   {
-    title: 'Energyze Comparison',
+    title: 'Energyze Ad',
     client: 'Energyze',
     category: 'Social',
     year: '2026',
-    role: 'Edit · Color grade',
-    duration: '0:49',
-    media: { type: 'youtube', id: '2Mu3VSVpEac' },
+    role: 'Edit · Captions · Color',
+    media: { type: 'youtube', id: '6_fpzHMbEdQ' },
     orientation: 'portrait',
   },
   {
-    title: 'Ignite the Night',
-    client: 'Blaze Energy',
+    title: 'Perfume Ad',
+    client: 'Perfume',
     category: 'Commercial',
     year: '2026',
-    role: 'Edit · Color · Sound design',
-    duration: '0:10',
-    views: 2_400_000, // PLACEHOLDER
-    media: { type: 'video', src: SINTEL },
-  },
-  {
-    title: 'Costa Rica in 4K',
-    client: 'Travel feature',
-    category: 'Documentary',
-    year: '2025',
     role: 'Edit · Color',
-    views: 18_700_000, // PLACEHOLDER
-    media: { type: 'youtube', id: 'LXb3EKWsInQ' },
+    media: { type: 'youtube', id: 'McB1aQxufV0' },
+    orientation: 'portrait',
   },
   {
-    title: 'Weekend Escape',
-    client: 'Roam Travel Co.',
-    category: 'Social',
-    year: '2026',
-    role: 'Edit · Motion graphics',
-    duration: '0:10',
-    views: 845_000, // PLACEHOLDER
-    media: { type: 'video', src: BUNNY },
-  },
-  {
-    title: 'In Full Bloom',
-    client: 'Petal & Co.',
+    title: 'YSL Perfume Ad',
+    client: 'YSL',
     category: 'Commercial',
-    year: '2025',
-    role: 'Edit · Sound design',
-    duration: '0:05',
-    views: 312_000, // PLACEHOLDER
-    media: { type: 'video', src: FLOWER },
+    year: '2026',
+    role: 'Edit · Color',
+    media: { type: 'youtube', id: 'QZqQfJWQBUE' },
+    orientation: 'portrait',
   },
   {
-    title: 'Showreel Portfolio',
+    title: 'Mixed Cuts',
     client: 'Sharif Vision',
     category: 'YouTube',
     year: '2025',
@@ -153,52 +143,57 @@ export const projects: Project[] = [
   },
 ]
 
+/**
+ * Grade breakdown stills: drop raw.jpg, corrected.jpg and final.jpg (or .png / .webp) into
+ * src/assets/breakdown/. The tab appears on its own once all three are there.
+ */
+const breakdownFiles = import.meta.glob('../assets/breakdown/*.{jpg,jpeg,png,webp}', {
+  eager: true,
+  import: 'default',
+}) as Record<string, string>
+const breakdownStill = (name: string) =>
+  Object.entries(breakdownFiles).find(([path]) => path.split('/').pop()?.split('.')[0].toLowerCase() === name)?.[1]
+
+const breakdownStages = [
+  { file: 'raw', label: 'Raw LOG', note: 'Flat, straight from the camera.' },
+  { file: 'corrected', label: 'Corrected', note: 'Exposure, white balance and contrast set.' },
+  { file: 'final', label: 'Final look', note: 'The creative grade, finished.' },
+].map((s) => ({ label: s.label, note: s.note, src: breakdownStill(s.file) }))
+
+const gradeBreakdown: StagesComparison[] = breakdownStages.every((s) => s.src)
+  ? [
+      {
+        title: 'Grade breakdown',
+        tag: 'Color · Step by step',
+        description: 'One frame, three stages: how a flat camera original becomes the finished look.',
+        kind: 'stages',
+        stages: breakdownStages as Stage[],
+      },
+    ]
+  : []
+
 export const comparisons: Comparison[] = [
+  ...gradeBreakdown,
   {
-    title: 'Energyze comparison',
-    tag: 'Edit · Captions · Color',
-    description:
-      'Raw phone takes turned into a paced, captioned product ad: tighter cuts, punch-ins, split-screen moments and a warmer grade.',
-    kind: 'video',
-    orientation: 'portrait',
-    // Self-hosted: no YouTube overlays and frame-accurate sync. Also on YouTube (unlisted):
-    // before youtube.com/shorts/JD4_UWqAay4, after youtube.com/shorts/6_fpzHMbEdQ
-    before: '/videos/energyze-before.mp4',
-    after: '/videos/energyze-after.mp4',
-    beforePoster: '/videos/energyze-before.jpg',
-    afterPoster: '/videos/energyze-after.jpg',
-    hasAudio: true,
-  },
-  {
-    title: 'Cinematic color grade',
+    title: 'Color grade · vertical',
     tag: 'Color',
-    description: 'Flat LOG footage graded for a warm, filmic look that holds skin tones and keeps the highlights soft.',
-    kind: 'video',
-    before: JELLYFISH, // PLACEHOLDER
-    after: JELLYFISH, // PLACEHOLDER
-    beforeLabel: 'Raw LOG',
+    description: 'Flat footage graded for a finished look, with balanced skin tones and controlled highlights.',
+    kind: 'youtube',
+    orientation: 'portrait',
+    before: '1asrLAC4OBw',
+    after: 'Fu_eWCIWCig',
+    beforeLabel: 'Ungraded',
     afterLabel: 'Graded',
-    simulateRaw: true,
   },
   {
-    title: 'Product spot finishing',
-    tag: 'Color · Cleanup',
-    description: 'Contrast, saturation and exposure balanced shot-to-shot so the product reads the same in every cut.',
-    kind: 'video',
-    before: SINTEL, // PLACEHOLDER
-    after: SINTEL, // PLACEHOLDER
-    beforeLabel: 'Camera original',
-    afterLabel: 'Final',
-    simulateRaw: true,
-  },
-  {
-    title: 'Portrait still grade',
-    tag: 'Stills',
-    description: 'A thumbnail-ready frame pulled from the edit and graded to stop the scroll.',
-    kind: 'image',
-    before: 'https://picsum.photos/id/1027/1600/900', // PLACEHOLDER
-    after: 'https://picsum.photos/id/1027/1600/900', // PLACEHOLDER
-    simulateRaw: true,
+    title: 'Color grade · widescreen',
+    tag: 'Color',
+    description: 'Camera original to final grade: contrast, color and exposure matched for a cinematic finish.',
+    kind: 'youtube',
+    before: 'vn3PDiVOnqM',
+    after: 'bSbNGaUEUlY',
+    beforeLabel: 'Ungraded',
+    afterLabel: 'Graded',
   },
 ]
 
