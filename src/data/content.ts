@@ -139,14 +139,18 @@ export const featuredCase = {
   client: 'Energyze',
   role: 'Edit · Captions · Color',
   year: '2026',
+  /** "Watch the final cut" plays this YouTube video, so full views cost no hosting bandwidth. */
+  finalCut: '6_fpzHMbEdQ',
   comparison: {
     title: 'Energyze',
     tag: 'Edit · Captions · Color',
     description: '',
-    kind: 'youtube',
+    // Self-hosted (~4.4 MB together): starts instantly with no YouTube controls to hide, and stays frame-accurate.
+    // YouTube copies (unlisted): before JD4_UWqAay4, after 6_fpzHMbEdQ.
+    kind: 'video',
     orientation: 'portrait',
-    before: 'JD4_UWqAay4',
-    after: '6_fpzHMbEdQ',
+    before: '/videos/energyze-before.mp4',
+    after: '/videos/energyze-after.mp4',
     beforePoster: '/videos/energyze-before.jpg',
     afterPoster: '/videos/energyze-after.jpg',
     hasAudio: true,

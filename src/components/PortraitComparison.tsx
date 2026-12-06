@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import type { MediaComparison } from '../data/content'
-import { useCompareSlider, useSyncedClips, type Clip } from '../lib/compare'
+import { PREROLL_MARGIN, useCompareSlider, useSyncedClips, type Clip } from '../lib/compare'
 import { useInView } from '../lib/hooks'
 import ClipSource from './ClipSource'
 
@@ -37,25 +37,51 @@ export default function PortraitComparison({ comparison }: { comparison: MediaCo
   const [focus, setFocus] = useState<'before' | 'after'>('after')
   const [playing, setPlaying] = useState(true)
   const [muted, setMuted] = useState(true)
+  const [volume, setVolume] = useState(0.8)
   const [morphing, setMorphing] = useState(false)
   const [box, setBox] = useState({ width: 0, viewport: 0 })
 
   const inView = useInView(stageRef, { once: false, rootMargin: '0px' })
+  const nearView = useInView(stageRef, { once: false, rootMargin: PREROLL_MARGIN })
   const slider = useCompareSlider(overlayRef, { enabled: mode === 'slide', inView })
 
   useSyncedClips(afterClip, beforeClip, {
-    active: inView,
+    active: nearView,
     playing,
     onTick: (time, duration) => {
+      syncAudio()
       if (fillRef.current && duration) fillRef.current.style.width = `${(time / duration) * 100}%`
       if (timeRef.current) timeRef.current.textContent = `${clock(time)} / ${clock(duration)}`
     },
   })
 
-  // The "after" clip carries the soundtrack.
+  // The "after" clip carries the soundtrack. The players mount after the first render (and YouTube's
+  // only becomes ready later), so the sound settings are also applied once to each new player.
+  const audio = useRef({ muted, volume })
+  const audioAppliedTo = useRef<Clip | null>(null)
   useEffect(() => {
+    audio.current = { muted, volume }
     afterClip.current?.setMuted(muted)
-  }, [muted])
+    afterClip.current?.setVolume(volume)
+  }, [muted, volume])
+  const syncAudio = () => {
+    const clip = afterClip.current
+    if (!clip?.ready() || audioAppliedTo.current === clip) return
+    clip.setMuted(audio.current.muted)
+    clip.setVolume(audio.current.volume)
+    audioAppliedTo.current = clip
+  }
+
+  // Dragging the slider up unmutes; dragging it to zero mutes.
+  const changeVolume = (level: number) => {
+    setVolume(level)
+    setMuted(level === 0)
+  }
+  const toggleMute = () => {
+    if (muted && volume === 0) setVolume(0.8)
+    setMuted((m) => !m)
+  }
+  const shownVolume = muted ? 0 : volume
 
   // Size the frames from the available width and the viewport height.
   useEffect(() => {
@@ -311,25 +337,47 @@ export default function PortraitComparison({ comparison }: { comparison: MediaCo
         </span>
 
         {hasAudio && (
-          <button
-            type="button"
-            onClick={() => setMuted((m) => !m)}
-            aria-label={muted ? 'Turn sound on' : 'Turn sound off'}
-            aria-pressed={!muted}
-            className={`flex h-10 shrink-0 items-center gap-2 rounded-full border px-3 font-mono text-[10px] tracking-[0.14em] uppercase transition-colors ${
-              muted ? 'border-paper/15 text-paper/70 hover:border-paper/40 hover:text-paper' : 'border-accent bg-accent text-paper'
+          <div
+            className={`flex h-10 shrink-0 items-center gap-1 rounded-full border pr-3 transition-colors duration-300 ${
+              muted ? 'border-paper/15' : 'border-accent/60 bg-accent/10'
             }`}
           >
-            <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" aria-hidden>
-              <path d="M2.5 6h2.2L8 3.2v9.6L4.7 10H2.5z" fill="currentColor" />
-              {muted ? (
-                <path d="M11 6l3.5 4M14.5 6L11 10" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-              ) : (
-                <path d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12.3 3.8a6 6 0 0 1 0 8.4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-              )}
-            </svg>
-            <span className="hidden sm:inline">{muted ? 'Sound off' : 'Sound on'}</span>
-          </button>
+            <button
+              type="button"
+              onClick={toggleMute}
+              aria-label={muted ? 'Turn sound on' : 'Turn sound off'}
+              aria-pressed={!muted}
+              className={`flex h-10 w-10 items-center justify-center rounded-full transition-colors ${
+                muted ? 'text-paper/70 hover:text-paper' : 'text-accent'
+              }`}
+            >
+              <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" aria-hidden>
+                <path d="M2.5 6h2.2L8 3.2v9.6L4.7 10H2.5z" fill="currentColor" />
+                {muted ? (
+                  <path d="M11 6l3.5 4M14.5 6L11 10" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+                ) : (
+                  <>
+                    <path d="M10.5 5.5a3.5 3.5 0 0 1 0 5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+                    {volume > 0.5 && (
+                      <path d="M12.3 3.8a6 6 0 0 1 0 8.4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+                    )}
+                  </>
+                )}
+              </svg>
+            </button>
+            <input
+              type="range"
+              min={0}
+              max={1}
+              step={0.01}
+              value={shownVolume}
+              onChange={(e) => changeVolume(Number(e.target.value))}
+              aria-label="Volume"
+              aria-valuetext={`${Math.round(shownVolume * 100)}%`}
+              className="volume-range w-16 sm:w-24"
+              style={{ '--v': `${shownVolume * 100}%` } as CSSProperties}
+            />
+          </div>
         )}
       </div>
     </div>

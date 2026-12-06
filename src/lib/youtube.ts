@@ -7,6 +7,8 @@ export interface YTPlayer {
   getDuration(): number
   mute(): void
   unMute(): void
+  /** 0–100 */
+  setVolume(volume: number): void
   destroy(): void
 }
 

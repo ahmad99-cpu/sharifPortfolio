@@ -67,6 +67,9 @@ function YouTubeClip({ id, poster, clipRef, frame }: YouTubeClipProps) {
     // Until the video has really played once, the still stays up: if a browser blocks playback
     // (some phones), visitors see the poster instead of a black frame.
     let started = false
+    // Only the first "playing" after a cover starts the countdown. Sync corrections also make YouTube
+    // report "playing", and letting those restart the timer could keep the still up indefinitely.
+    let awaitingPlay = true
     let uncoverTimer = 0
 
     const uncoverAfter = (ms: number) => {
@@ -76,6 +79,7 @@ function YouTubeClip({ id, poster, clipRef, frame }: YouTubeClipProps) {
     // Cover first, then act, so the controls never get a frame on screen.
     const cover = () => {
       setCovered(true)
+      awaitingPlay = true
       if (started) uncoverAfter(COVER_FALLBACK_MS)
       else clearTimeout(uncoverTimer)
     }
@@ -112,8 +116,9 @@ function YouTubeClip({ id, poster, clipRef, frame }: YouTubeClipProps) {
             player?.mute()
           },
           onStateChange: (e) => {
-            if (e.data === YT.PlayerState.PLAYING) {
+            if (e.data === YT.PlayerState.PLAYING && awaitingPlay) {
               started = true
+              awaitingPlay = false
               uncoverAfter(CONTROLS_VISIBLE_MS)
             }
           },

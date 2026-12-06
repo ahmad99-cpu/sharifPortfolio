@@ -47,7 +47,7 @@ function App() {
 
   const openCase = () =>
     play({
-      media: { type: 'youtube', id: featuredCase.comparison.after },
+      media: { type: 'youtube', id: featuredCase.finalCut },
       title: `${featuredCase.client} · Final cut`,
       meta: [featuredCase.role, featuredCase.year].join(' · '),
       orientation: 'portrait',

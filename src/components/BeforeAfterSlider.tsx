@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import type { MediaComparison } from '../data/content'
-import { useCompareSlider, useSyncedClips, type Clip } from '../lib/compare'
+import { PREROLL_MARGIN, useCompareSlider, useSyncedClips, type Clip } from '../lib/compare'
 import { useInView } from '../lib/hooks'
 import { toTimecode } from '../lib/timecode'
 import ClipSource from './ClipSource'
@@ -17,10 +17,11 @@ export default function BeforeAfterSlider({ comparison }: { comparison: MediaCom
   const timecodeRef = useRef<HTMLSpanElement>(null)
   const [playing, setPlaying] = useState(true)
   const inView = useInView(containerRef, { once: false, rootMargin: '0px' })
+  const nearView = useInView(containerRef, { once: false, rootMargin: PREROLL_MARGIN })
   const { position, dragging, auto, handlers, onKeyDown } = useCompareSlider(containerRef, { inView })
 
   useSyncedClips(afterClip, beforeClip, {
-    active: moving && inView,
+    active: moving && nearView,
     playing,
     onTick: (time) => {
       if (timecodeRef.current) timecodeRef.current.textContent = toTimecode(time)

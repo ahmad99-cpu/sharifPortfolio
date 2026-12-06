@@ -183,6 +183,45 @@
   animation: fade-in 0.8s var(--ease-expo) both;
 }
 
+/* ——— Volume slider: thin track with a red fill up to the thumb ——— */
+.volume-range {
+  appearance: none;
+  height: 16px;
+  background: transparent;
+  cursor: pointer;
+}
+.volume-range::-webkit-slider-runnable-track {
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--color-accent) var(--v, 0%), rgb(238 235 229 / 0.18) var(--v, 0%));
+}
+.volume-range::-moz-range-track {
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--color-accent) var(--v, 0%), rgb(238 235 229 / 0.18) var(--v, 0%));
+}
+.volume-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-top: -5px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-paper);
+  transition: transform 0.3s var(--ease-expo);
+}
+.volume-range::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-paper);
+}
+.volume-range:hover::-webkit-slider-thumb,
+.volume-range:active::-webkit-slider-thumb {
+  transform: scale(1.25);
+}
+
 /* ——— Grade breakdown ——— */
 @keyframes grade-wipe {
   from { clip-path: inset(0 100% 0 0); }
