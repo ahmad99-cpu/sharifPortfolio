@@ -106,15 +106,6 @@ export const showreel = {
 // Work = finished edits. Before / After = color transformations. Keep each piece in one section only.
 export const projects: Project[] = [
   {
-    title: 'Energyze Ad',
-    client: 'Energyze',
-    category: 'Social',
-    year: '2026',
-    role: 'Edit · Captions · Color',
-    media: { type: 'youtube', id: '6_fpzHMbEdQ' },
-    orientation: 'portrait',
-  },
-  {
     title: 'Perfume Ad',
     client: 'Perfume',
     category: 'Commercial',
@@ -142,6 +133,32 @@ export const projects: Project[] = [
     media: { type: 'youtube', id: '615cdYG6ES4' },
   },
 ]
+
+/** The featured case study between Work and Stats: one project told start to finish. */
+export const featuredCase = {
+  client: 'Energyze',
+  role: 'Edit · Captions · Color',
+  year: '2026',
+  comparison: {
+    title: 'Energyze',
+    tag: 'Edit · Captions · Color',
+    description: '',
+    kind: 'youtube',
+    orientation: 'portrait',
+    before: 'JD4_UWqAay4',
+    after: '6_fpzHMbEdQ',
+    beforePoster: '/videos/energyze-before.jpg',
+    afterPoster: '/videos/energyze-after.jpg',
+    hasAudio: true,
+  } satisfies MediaComparison,
+  /** What changed between the raw takes and the finished ad. */
+  changes: [
+    { title: 'Pacing', body: 'Tighter cuts and punch-ins keep the energy up from the first second.' },
+    { title: 'Captions', body: 'On-screen captions carry the message with the sound off.' },
+    { title: 'Split-screen', body: 'Side-by-side moments show more of the product in less time.' },
+    { title: 'Color', body: 'A warmer, cleaner grade so the product looks its best.' },
+  ],
+}
 
 /**
  * Grade breakdown stills: drop raw.jpg, corrected.jpg and final.jpg (or .png / .webp) into

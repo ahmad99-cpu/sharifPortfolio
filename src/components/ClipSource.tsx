@@ -64,6 +64,9 @@ function YouTubeClip({ id, poster, clipRef, frame }: YouTubeClipProps) {
     let cancelled = false
     let player: YTPlayer | null = null
     let ready = false
+    // Until the video has really played once, the still stays up: if a browser blocks playback
+    // (some phones), visitors see the poster instead of a black frame.
+    let started = false
     let uncoverTimer = 0
 
     const uncoverAfter = (ms: number) => {
@@ -73,7 +76,8 @@ function YouTubeClip({ id, poster, clipRef, frame }: YouTubeClipProps) {
     // Cover first, then act, so the controls never get a frame on screen.
     const cover = () => {
       setCovered(true)
-      uncoverAfter(COVER_FALLBACK_MS)
+      if (started) uncoverAfter(COVER_FALLBACK_MS)
+      else clearTimeout(uncoverTimer)
     }
 
     // The API replaces this element with its iframe, so it lives outside React's tree.
@@ -108,7 +112,10 @@ function YouTubeClip({ id, poster, clipRef, frame }: YouTubeClipProps) {
             player?.mute()
           },
           onStateChange: (e) => {
-            if (e.data === YT.PlayerState.PLAYING) uncoverAfter(CONTROLS_VISIBLE_MS)
+            if (e.data === YT.PlayerState.PLAYING) {
+              started = true
+              uncoverAfter(CONTROLS_VISIBLE_MS)
+            }
           },
         },
       })

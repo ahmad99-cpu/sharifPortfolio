@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import About from './components/About'
 import BeforeAfter from './components/BeforeAfter'
 import Contact from './components/Contact'
+import FeaturedCase from './components/FeaturedCase'
 import Footer from './components/Footer'
 import Hero from './components/Hero'
 import Marquee from './components/Marquee'
@@ -11,7 +12,7 @@ import Services from './components/Services'
 import Stats from './components/Stats'
 import VideoModal, { type ModalItem } from './components/VideoModal'
 import Work from './components/Work'
-import { showreel, site, type Project } from './data/content'
+import { featuredCase, showreel, site, type Project } from './data/content'
 import { formatViews } from './lib/media'
 import { initSmoothScroll, setScrollLocked } from './lib/scroll'
 
@@ -44,7 +45,15 @@ function App() {
       orientation: p.orientation,
     })
 
-  const openReel = () => play({ media: showreel.full, title: 'Showreel', meta: `${site.name} · ${new Date().getFullYear()}` })
+  const openCase = () =>
+    play({
+      media: { type: 'youtube', id: featuredCase.comparison.after },
+      title: `${featuredCase.client} · Final cut`,
+      meta: [featuredCase.role, featuredCase.year].join(' · '),
+      orientation: 'portrait',
+    })
+
+  const openReel =() => play({ media: showreel.full, title: 'Showreel', meta: `${site.name} · ${new Date().getFullYear()}` })
 
   return (
     <>
@@ -55,6 +64,7 @@ function App() {
       <main>
         <Hero ready={ready} onPlayReel={openReel} />
         <Marquee />
+        <FeaturedCase onWatch={openCase} />
         <Work onOpen={openProject} />
         <Stats />
         <BeforeAfter />
