@@ -136,6 +136,16 @@ export const projects: Project[] = [
     orientation: 'square',
   },
   {
+    title: 'Thermal Brush',
+    client: 'Hair 101',
+    category: 'Social',
+    year: '2026',
+    role: 'Edit',
+    duration: '0:44',
+    media: { type: 'youtube', id: 'L9-UdOkjDJ4' },
+    orientation: 'portrait',
+  },
+  {
     title: 'Mixed Cuts',
     client: 'Sharif Vision',
     category: 'YouTube',
