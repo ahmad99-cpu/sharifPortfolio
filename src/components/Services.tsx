@@ -7,7 +7,7 @@ import SectionHeader from './ui/SectionHeader'
 function ServiceRow({ title, body, index }: { title: string; body: string; index: number }) {
   const [open, setOpen] = useState(false)
   return (
-    <Reveal delay={index * 70}>
+    <Reveal delay={(index % 3) * 70}>
       <div
         className="group relative overflow-hidden border-b border-line"
         onPointerEnter={(e) => e.pointerType === 'mouse' && setOpen(true)}
@@ -22,14 +22,14 @@ function ServiceRow({ title, body, index }: { title: string; body: string; index
           type="button"
           aria-expanded={open}
           onClick={() => setOpen((o) => !o)}
-          className={`relative flex w-full items-center gap-5 py-7 text-left transition-[color,padding] duration-500 ease-expo md:gap-10 md:py-9 ${
+          className={`relative flex w-full items-center gap-5 py-5 text-left transition-[color,padding] duration-500 ease-expo md:gap-10 md:py-6 ${
             open ? 'text-paper md:px-6' : 'text-paper'
           }`}
         >
           <span className={`font-mono text-xs transition-colors duration-500 ${open ? 'text-paper/75' : 'text-accent'}`}>
             0{index + 1}
           </span>
-          <span className="flex-1 text-[clamp(1.6rem,4.2vw,3.75rem)] leading-none font-medium tracking-[-0.04em]">{title}</span>
+          <span className="flex-1 text-[clamp(1.5rem,3.4vw,3rem)] leading-none font-medium tracking-[-0.04em]">{title}</span>
           <span
             className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition-[transform,border-color] duration-700 ease-expo md:h-14 md:w-14 ${
               open ? 'rotate-45 border-paper/40' : 'border-line'

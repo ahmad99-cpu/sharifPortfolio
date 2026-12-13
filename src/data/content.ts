@@ -15,7 +15,7 @@ export type Media =
 
 export type Orientation = 'landscape' | 'portrait'
 
-export const categories = ['Commercial', 'Social', 'YouTube', 'Documentary'] as const
+export const categories = ['Commercial', 'Gaming', 'Social', 'YouTube', 'Documentary'] as const
 export type Category = (typeof categories)[number]
 
 export interface Project {
@@ -32,7 +32,7 @@ export interface Project {
   thumbnail?: string
   /** Short muted loop played on hover. */
   preview?: string
-  orientation?: Orientation
+  orientation?: Orientation | 'square'
 }
 
 interface ComparisonBase {
@@ -122,6 +122,18 @@ export const projects: Project[] = [
     role: 'Edit · Color',
     media: { type: 'youtube', id: 'QZqQfJWQBUE' },
     orientation: 'portrait',
+  },
+  {
+    title: 'Eixn Coaching Ad',
+    client: 'Eixn',
+    category: 'Gaming',
+    year: '2026',
+    role: 'Edit',
+    duration: '0:37',
+    media: { type: 'youtube', id: 'HI-DEGsmRR4' },
+    // YouTube's square still: the standard one has black bars baked in.
+    thumbnail: 'https://i.ytimg.com/vi/HI-DEGsmRR4/oardefault.jpg',
+    orientation: 'square',
   },
   {
     title: 'Mixed Cuts',
@@ -219,32 +231,48 @@ export const comparisons: Comparison[] = [
 ]
 
 export const stats = [
-  { value: 5, suffix: '+', label: 'Years cutting professionally' },
-  { value: 120, suffix: '+', label: 'Projects delivered' }, // PLACEHOLDER
-  { value: 40, suffix: 'M+', label: 'Views across client channels' }, // PLACEHOLDER
+  { value: 6, suffix: '', label: 'Years in video editing' },
+  { value: 3000, suffix: '+', label: 'Long & short videos edited' },
+  { value: 5, suffix: '', label: 'Monetized pages grown' },
   { value: 48, suffix: 'h', label: 'Typical first-cut turnaround' }, // PLACEHOLDER
 ]
 
 export const services = [
   {
-    title: 'Commercial & brand films',
-    body: 'Launch films, product spots and brand stories cut to a brief, a runtime and a call to action.',
+    title: 'Short & Long Form Videos',
+    body: 'Reels, TikToks and Shorts through to full YouTube videos, each paced for where it will be watched.',
   },
   {
-    title: 'Social-first content',
-    body: 'Reels, TikToks and Shorts built for the first two seconds: hooks, captions and pacing that hold attention.',
+    title: 'Creative Ads',
+    body: 'Product spots and brand ads cut to a brief, a runtime and a call to action.',
   },
   {
-    title: 'YouTube long-form',
-    body: 'Story structure, retention pacing, b-roll and sound design for channels that need to grow.',
+    title: 'Story Driven Editing',
+    body: 'Footage shaped into a clear beginning, middle and end, so people stay to see how it finishes.',
   },
   {
-    title: 'Color grading',
-    body: 'From flat LOG to a finished look, with every shot matched so the whole piece feels deliberate.',
+    title: 'Transitions',
+    body: 'Cuts and movement that carry one shot into the next without pulling attention from the story.',
   },
   {
-    title: 'Motion & sound design',
-    body: 'Titles, lower thirds, transitions and a mix that makes the edit feel expensive.',
+    title: 'Hooks',
+    body: 'Openings built to earn the first few seconds and give people a reason to keep watching.',
+  },
+  {
+    title: 'Keyframing',
+    body: 'Custom movement for text, graphics and footage, timed by hand to the beat of the edit.',
+  },
+  {
+    title: 'Color Correction & Grading',
+    body: 'Balanced, matched shots first, then a finished look that suits the piece.',
+  },
+  {
+    title: 'Visual Effects',
+    body: 'Compositing, clean-ups and effects that add impact and sit naturally in the shot.',
+  },
+  {
+    title: 'Multi-cam Syncing',
+    body: 'Several cameras and audio sources lined up and cut together as one continuous scene.',
   },
 ]
 

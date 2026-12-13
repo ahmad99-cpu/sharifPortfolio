@@ -18,7 +18,7 @@ function RotatingBadge() {
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
         <span className="text-3xl leading-none font-medium tracking-[-0.04em] md:text-4xl">
-          5<span className="text-accent">+</span>
+          6
         </span>
         <span className="font-mono text-[9px] tracking-[0.14em] text-mute uppercase">Years</span>
       </div>
@@ -76,12 +76,12 @@ export default function About() {
           <Reveal delay={150}>
             <div className="grid gap-6 text-base leading-relaxed text-mute md:grid-cols-2 md:text-lg">
               <p>
-                I'm Sharif, a video editor with more than five years of experience shaping commercials, social campaigns
-                and long-form stories for brands and creators.
+                I'm Sharif. In 6 years of video editing I've cut 3,000+ long and short format videos, from viral clips
+                and product showcases to advertising, gaming projects and tutorials.
               </p>
               <p>
-                I care about pacing, sound and color as much as the cut itself, and about being the editor you never
-                have to chase: clear updates, clean files, on time.
+                I've also helped build and grow 5 monetized business pages on Meta and YouTube. Now I'm looking to join a
+                creative team where I can apply my editing skills and keep exploring.
               </p>
             </div>
           </Reveal>

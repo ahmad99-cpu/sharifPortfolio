@@ -9,7 +9,13 @@ export interface ModalItem {
   media: Media
   title: string
   meta?: string
-  orientation?: Orientation
+  orientation?: Orientation | 'square'
+}
+
+const frames = {
+  landscape: { width: 'max-w-6xl', aspect: 'aspect-video' },
+  portrait: { width: 'max-w-[min(420px,calc(85svh*9/16))]', aspect: 'aspect-[9/16]' },
+  square: { width: 'max-w-[min(720px,75svh)]', aspect: 'aspect-square' },
 }
 
 interface VideoModalProps {
@@ -40,7 +46,7 @@ export default function VideoModal({ item, open, onClose }: VideoModalProps) {
   if (!mounted || !item) return null
   const current = item
 
-  const portrait = current.orientation === 'portrait'
+  const frame = frames[current.orientation ?? 'landscape']
 
   return createPortal(
     <div
@@ -59,7 +65,7 @@ export default function VideoModal({ item, open, onClose }: VideoModalProps) {
 
       <div
         className={`relative flex w-full flex-col gap-4 transition-[opacity,transform] duration-700 ease-expo ${
-          portrait ? 'max-w-[min(420px,calc(85svh*9/16))]' : 'max-w-6xl'
+          frame.width
         } ${visible ? 'translate-y-0 scale-100 opacity-100' : 'translate-y-8 scale-[0.96] opacity-0'}`}
       >
         <div className="flex items-end justify-between gap-4">
@@ -83,7 +89,7 @@ export default function VideoModal({ item, open, onClose }: VideoModalProps) {
 
         <div
           className={`relative w-full overflow-hidden rounded-xl bg-ink-3 shadow-[0_40px_120px_-20px_rgb(0_0_0/0.8)] ${
-            portrait ? 'aspect-[9/16]' : 'aspect-video'
+            frame.aspect
           }`}
         >
           {/* Unmount the player as soon as the modal closes so playback stops immediately. */}

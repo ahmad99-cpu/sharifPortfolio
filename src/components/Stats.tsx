@@ -21,7 +21,7 @@ function Counter({ value, suffix, start }: { value: number; suffix: string; star
 
   return (
     <span className="tabular-nums">
-      {n}
+      {n.toLocaleString('en-US')}
       <span className="text-accent">{suffix}</span>
     </span>
   )

@@ -94,7 +94,7 @@ export default function Hero({ ready, onPlayReel }: HeroProps) {
         <div className="mt-10 flex flex-col gap-8 md:mt-14 md:flex-row md:items-end md:justify-between">
           <p className="max-w-md text-base leading-relaxed text-paper/70 md:text-lg" style={fade(550)}>
             I turn raw footage into commercials, social content and films people actually watch to the end, with
-            5+ years of cutting, grading and sound design behind every frame.
+            6 years of cutting, grading and sound design behind every frame.
           </p>
           <div className="flex flex-wrap items-center gap-3" style={fade(700)}>
             <MagneticButton onClick={onPlayReel}>
